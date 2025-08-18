@@ -3,7 +3,7 @@
     <head>
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
-        <title>French Money Map</title>
+        <title>Europe Money Map</title>
         <!-- Load Bootstrap first -->
         <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
 
@@ -27,7 +27,7 @@
     
 <body>
     <header>
-        French Money Map
+        Europe Money Map
     </header>
 
 
@@ -39,7 +39,7 @@
             <button class="sidebar-btn" id="conclusion-btn">Methodology</button>
 
 
-            <label for="department-select">ATM, Bank, or Post</label>
+            <label for="equipment-select">ATM, Bank, or Post</label>
             <div class="dropdown">
                 <button class="btn btn-secondary dropdown-toggle" type="button" id="equipmentDropdown" data-bs-toggle="dropdown" aria-expanded="false">
                     ATM
@@ -50,7 +50,22 @@
                     <li><a class="dropdown-item" href="#" data-value="travel_distance_BP">Post Office</a></li>
                 </ul>
             </div>
+
+            <label for="country-select">Country</label>
+            <div class="dropdown">
+                <button class="btn btn-secondary dropdown-toggle w-100" type="button" id="countryDropdown" data-bs-toggle="dropdown" aria-expanded="false">
+                    No selection
+                </button>
+                <ul class="dropdown-menu w-100" id="country-select"></ul>
+            </div>
             
+            <label for="region-select">Region</label>
+            <div class="dropdown">
+                <button class="btn btn-secondary dropdown-toggle w-100" type="button" id="regionDropdown" data-bs-toggle="dropdown" aria-expanded="false">
+                    No selection
+                </button>
+                <ul class="dropdown-menu w-100" id="region-select"></ul>
+            </div>
 
             <label for="department-select">Department</label>
             <div class="dropdown">
@@ -58,14 +73,6 @@
                     No selection
                 </button>
                 <ul class="dropdown-menu w-100" id="department-select"></ul>
-            </div>
-
-            <label for="region-select">Region</label>
-            <div class="dropdown">
-                <button class="btn btn-secondary dropdown-toggle w-100" type="button" id="regionDropdown" data-bs-toggle="dropdown" aria-expanded="false">
-                    No selection
-                </button>
-                <ul class="dropdown-menu w-100" id="region-select"></ul>
             </div>
 
             <label for="libdens-select">Municipality Type</label>
@@ -146,7 +153,7 @@
                     <section class="description">
                         <h3>Project Overview</h3>
                         <p>
-                            The French Money Map (FMM) provides a spatial analysis of cash access points in France. It aims to analyze the accessibility of ATMs across France, ensuring equitable access as digital payments become more prevalent. By mapping and evaluating the spatial distribution of cash access points, we provide a valuable tool for understanding the efficiency of cash circulation.
+                            The Europe Money Map provides a spatial analysis of cash access points in Europe. It aims to analyze the accessibility of ATMs across Europe, ensuring equitable access as digital payments become more prevalent. By mapping and evaluating the spatial distribution of cash access points, we provide a valuable tool for understanding the efficiency of cash circulation.
                         </p>
                         <p>
                             A key focus of this project is measuring the actual travel distance to the nearest ATM. This assessment helps identify disparities in cash access across different regions and offers insights into potential improvements in financial infrastructure.
@@ -175,7 +182,7 @@
 
                         <p><strong>Travel Distance Calculations</strong></p>
                         <p>
-                            The travel distance calculations are based on a 1000x1000 meter geographical grid across France. Each distance is measured from the nearest official address to the center of every populated hectare, ensuring a realistic assessment of accessibility.
+                            The travel distance calculations are based on a 1000x1000 meter geographical grid across Europe. Each distance is measured from the nearest official address to the center of every populated hectare, ensuring a realistic assessment of accessibility.
                         </p>
                         <p>
                             Distances are computed using INSEE's <a href="http://www.progedo-adisp.fr/apf_metric.php" target="_blank" rel="noopener noreferrer">Distancier METRIC</a> tool, which estimates travel distances along the road network using OpenStreetMap data. For each 1 km² grid cell, the road distance to the nearest cash access point is calculated.

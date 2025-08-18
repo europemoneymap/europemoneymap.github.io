@@ -9,7 +9,7 @@ document.addEventListener("DOMContentLoaded", async function () {
     const dbPromise = fetch("data/EUROPE_DATA.sqlite")
         .then(res => res.arrayBuffer())
         .then(buf => sqlPromise.then(SQL => new SQL.Database(new Uint8Array(buf))));
-    let totalPopulationFrance = 0;
+    let totalPopulationEurope = 0;
 
 
     let geoJsonLayer = L.geoJSON([], {
@@ -42,6 +42,7 @@ document.addEventListener("DOMContentLoaded", async function () {
         let selectedEquipment = "travel_distance_ATM"; 
         let selectedDepartment = "";
         let selectedRegion = "";
+        let selectedCountry = "";
         let selectedLibdens = "";
 
         // Dropdown de equipamento
@@ -50,18 +51,12 @@ document.addEventListener("DOMContentLoaded", async function () {
             item.addEventListener("click", function () {
                 selectedEquipment = this.getAttribute("data-value"); // travel_distance_ATM, travel_distance_Bank, etc
                 document.getElementById("equipmentDropdown").textContent = this.textContent;
-                loadMapData(db, selectedDepartment, selectedRegion, selectedLibdens, selectedEquipment);
-                // loadFigure1(db, selectedDepartment, selectedRegion, selectedLibdens, "travel_distance_ATM", "figATM");
-                // loadFigure2(db, selectedDepartment, selectedRegion, selectedLibdens, "travel_distance_ATM", "figATM_2");
-                // loadFigure1(db, selectedDepartment, selectedRegion, selectedLibdens, "travel_distance_Bank", "figBank");
-                // loadFigure2(db, selectedDepartment, selectedRegion, selectedLibdens, "travel_distance_Bank", "figBank_2");
-                // loadFigure1(db, selectedDepartment, selectedRegion, selectedLibdens, "travel_distance_BP", "figBP_PC");
-                // loadFigure2(db, selectedDepartment, selectedRegion, selectedLibdens, "travel_distance_BP", "figBP_PC_2");
+                loadMapData(db, selectedCountry, selectedDepartment, selectedRegion, selectedLibdens, selectedEquipment);
             });
         });
 
         // Total população França baseado na tabela EUROPE_DISTANCE
-        totalPopulationFrance = db.exec("SELECT SUM(total_population) FROM EUROPE_DISTANCE;")[0].values[0][0];
+        totalPopulationEurope = db.exec("SELECT SUM(total_population) FROM EUROPE_DISTANCE;")[0].values[0][0];
 
         // Populate department dropdown
         const departments = db.exec("SELECT DISTINCT DEP_NOM FROM EUROPE_CITIES ORDER BY DEP_NOM;")[0].values;
@@ -71,18 +66,18 @@ document.addEventListener("DOMContentLoaded", async function () {
             listItem.innerHTML = `<a class="dropdown-item" href="#" data-value="${dep[0]}">${dep[0]}</a>`;
             listItem.addEventListener("click", () => {
                 selectedDepartment = dep[0];
+                document.getElementById("countryDropdown").textContent = "Default";
                 document.getElementById("departmentDropdown").textContent = dep[0];
                 document.getElementById("regionDropdown").textContent = "Default";
-                document.getElementById("libdensDropdown").textContent = "Default";
+                selectedCountry = "";
                 selectedRegion = "";
-                selectedLibdens = "";
-                loadMapData(db, dep[0], "", "", selectedEquipment);
-                loadFigure1(db, dep[0], "", "", "travel_distance_ATM", "figATM");
-                loadFigure2(db, dep[0], "", "", "travel_distance_ATM", "figATM_2");
-                loadFigure1(db, dep[0], "", "", "travel_distance_Bank", "figBank");
-                loadFigure2(db, dep[0], "", "", "travel_distance_Bank", "figBank_2");
-                loadFigure1(db, dep[0], "", "", "travel_distance_BP", "figBP_PC");
-                loadFigure2(db, dep[0], "", "", "travel_distance_BP", "figBP_PC_2");
+                loadMapData(db, "", dep[0], "", selectedLibdens, selectedEquipment);
+                loadFigure1(db, "", dep[0], "", selectedLibdens, "travel_distance_ATM", "figATM");
+                loadFigure2(db, "", dep[0], "", selectedLibdens, "travel_distance_ATM", "figATM_2");
+                loadFigure1(db, "", dep[0], "", selectedLibdens, "travel_distance_Bank", "figBank");
+                loadFigure2(db, "", dep[0], "", selectedLibdens, "travel_distance_Bank", "figBank_2");
+                loadFigure1(db, "", dep[0], "", selectedLibdens, "travel_distance_BP", "figBP_PC");
+                loadFigure2(db, "", dep[0], "", selectedLibdens, "travel_distance_BP", "figBP_PC_2");
             });
             departmentDropdown.appendChild(listItem);
         });
@@ -95,20 +90,44 @@ document.addEventListener("DOMContentLoaded", async function () {
             listItem.innerHTML = `<a class="dropdown-item" href="#" data-value="${reg[0]}">${reg[0]}</a>`;
             listItem.addEventListener("click", () => {
                 selectedRegion = reg[0];
+                document.getElementById("countryDropdown").textContent = "Default";
                 document.getElementById("departmentDropdown").textContent = "Default";
                 document.getElementById("regionDropdown").textContent = reg[0];
-                document.getElementById("libdensDropdown").textContent = "Default";
+                selectedCountry = "";
                 selectedDepartment = "";
-                selectedLibdens = "";
-                loadMapData(db, "", reg[0], "", selectedEquipment);
-                loadFigure1(db, "", reg[0], "", "travel_distance_ATM", "figATM");
-                loadFigure2(db, "", reg[0], "", "travel_distance_ATM", "figATM_2");
-                loadFigure1(db, "", reg[0], "", "travel_distance_Bank", "figBank");
-                loadFigure2(db, "", reg[0], "", "travel_distance_Bank", "figBank_2");
-                loadFigure1(db, "", reg[0], "", "travel_distance_BP", "figBP_PC");
-                loadFigure2(db, "", reg[0], "", "travel_distance_BP", "figBP_PC_2");
+                loadMapData(db, "", "", reg[0], selectedLibdens, selectedEquipment);
+                loadFigure1(db, "", "", reg[0], selectedLibdens, "travel_distance_ATM", "figATM");
+                loadFigure2(db, "", "", reg[0], selectedLibdens, "travel_distance_ATM", "figATM_2");
+                loadFigure1(db, "", "", reg[0], selectedLibdens, "travel_distance_Bank", "figBank");
+                loadFigure2(db, "", "", reg[0], selectedLibdens, "travel_distance_Bank", "figBank_2");
+                loadFigure1(db, "", "", reg[0], selectedLibdens, "travel_distance_BP", "figBP_PC");
+                loadFigure2(db, "", "", reg[0], selectedLibdens, "travel_distance_BP", "figBP_PC_2");
             });
             regionDropdown.appendChild(listItem);
+        });
+
+                // Populate department dropdown
+        const countries = db.exec("SELECT DISTINCT COUNTRY FROM EUROPE_CITIES ORDER BY COUNTRY;")[0].values;
+        const countryDropdown = document.getElementById("country-select");
+        countries.forEach(country => {
+            const listItem = document.createElement("li");
+            listItem.innerHTML = `<a class="dropdown-item" href="#" data-value="${country[0]}">${country[0]}</a>`;
+            listItem.addEventListener("click", () => {
+                selectedCountry = country[0];
+                document.getElementById("countryDropdown").textContent = country[0];
+                document.getElementById("departmentDropdown").textContent = "Default";
+                document.getElementById("regionDropdown").textContent = "Default";
+                selectedDepartment = "";
+                selectedRegion = "";
+                loadMapData(db, country[0], "", "", selectedLibdens, selectedEquipment);
+                loadFigure1(db, country[0], "", "", selectedLibdens, "travel_distance_ATM", "figATM");
+                loadFigure2(db, country[0], "", "", selectedLibdens, "travel_distance_ATM", "figATM_2");
+                loadFigure1(db, country[0], "", "", selectedLibdens, "travel_distance_Bank", "figBank");
+                loadFigure2(db, country[0], "", "", selectedLibdens, "travel_distance_Bank", "figBank_2");
+                loadFigure1(db, country[0], "", "", selectedLibdens, "travel_distance_BP", "figBP_PC");
+                loadFigure2(db, country[0], "", "", selectedLibdens, "travel_distance_BP", "figBP_PC_2");
+            });
+            countryDropdown.appendChild(listItem);
         });
 
         const order = [
@@ -136,47 +155,45 @@ document.addEventListener("DOMContentLoaded", async function () {
             listItem.innerHTML = `<a class="dropdown-item" href="#" data-value="${ld[0]}">${ld[0]}</a>`;
             listItem.addEventListener("click", () => {
                 selectedLibdens = ld[0];
-                document.getElementById("departmentDropdown").textContent = "Default";
-                document.getElementById("regionDropdown").textContent =  "Default";
                 document.getElementById("libdensDropdown").textContent = ld[0];
-                selectedDepartment = "";
-                selectedRegion = "";
-                loadMapData(db, "", "", ld[0], selectedEquipment);
-                loadFigure1(db, "", "", ld[0], "travel_distance_ATM", "figATM");
-                loadFigure2(db, "", "", ld[0], "travel_distance_ATM", "figATM_2");
-                loadFigure1(db, "", "", ld[0], "travel_distance_Bank", "figBank");
-                loadFigure2(db, "", "", ld[0], "travel_distance_Bank", "figBank_2");
-                loadFigure1(db, "", "", ld[0], "travel_distance_BP", "figBP_PC");
-                loadFigure2(db, "", "", ld[0], "travel_distance_BP", "figBP_PC_2");
+                loadMapData(db, selectedCountry, selectedDepartment, selectedRegion, ld[0], selectedEquipment);
+                loadFigure1(db, selectedCountry, selectedDepartment, selectedRegion, ld[0], "travel_distance_ATM", "figATM");
+                loadFigure2(db, selectedCountry, selectedDepartment, selectedRegion, ld[0], "travel_distance_ATM", "figATM_2");
+                loadFigure1(db, selectedCountry, selectedDepartment, selectedRegion, ld[0], "travel_distance_Bank", "figBank");
+                loadFigure2(db, selectedCountry, selectedDepartment, selectedRegion, ld[0], "travel_distance_Bank", "figBank_2");
+                loadFigure1(db, selectedCountry, selectedDepartment, selectedRegion, ld[0], "travel_distance_BP", "figBP_PC");
+                loadFigure2(db, selectedCountry, selectedDepartment, selectedRegion, ld[0], "travel_distance_BP", "figBP_PC_2");
             });
             libdensDropdown.appendChild(listItem);
         });
 
         // Reset button
         document.getElementById("resetButton").addEventListener("click", function() {
-            loadMapData(db, "", "", "", selectedEquipment);
-            loadFigure1(db, "", "", "", "travel_distance_ATM", "figATM");
-            loadFigure2(db, "", "", "", "travel_distance_ATM", "figATM_2");
-            loadFigure1(db, "", "", "", "travel_distance_Bank", "figBank");
-            loadFigure2(db, "", "", "", "travel_distance_Bank", "figBank_2");
-            loadFigure1(db, "", "", "", "travel_distance_BP", "figBP_PC");
-            loadFigure2(db, "", "", "", "travel_distance_BP", "figBP_PC_2");
+            loadMapData(db, "", "", "", "", selectedEquipment);
+            loadFigure1(db, "", "", "", "", "travel_distance_ATM", "figATM");
+            loadFigure2(db, "", "", "", "", "travel_distance_ATM", "figATM_2");
+            loadFigure1(db, "", "", "", "", "travel_distance_Bank", "figBank");
+            loadFigure2(db, "", "", "", "", "travel_distance_Bank", "figBank_2");
+            loadFigure1(db, "", "", "", "", "travel_distance_BP", "figBP_PC");
+            loadFigure2(db, "", "", "", "", "travel_distance_BP", "figBP_PC_2");
+            document.getElementById("countryDropdown").textContent = "Default";
             document.getElementById("departmentDropdown").textContent = "Default";
             document.getElementById("regionDropdown").textContent =  "Default";
             document.getElementById("libdensDropdown").textContent = "Default";
+            selectedCountry = "";
             selectedDepartment = "";
             selectedRegion = "";
             selectedLibdens = "";
         });
         
         // Primeira carga
-        loadMapData(db, "", "", "", selectedEquipment);
-        loadFigure1(db, "", "", "", "travel_distance_ATM", "figATM");
-        loadFigure2(db, "", "", "", "travel_distance_ATM", "figATM_2");
-        loadFigure1(db, "", "", "", "travel_distance_Bank", "figBank");
-        loadFigure2(db, "", "", "", "travel_distance_Bank", "figBank_2");
-        loadFigure1(db, "", "", "", "travel_distance_BP", "figBP_PC");
-        loadFigure2(db, "", "", "", "travel_distance_BP", "figBP_PC_2");
+        loadMapData(db, "", "", "", "", selectedEquipment);
+        loadFigure1(db, "", "", "", "", "travel_distance_ATM", "figATM");
+        loadFigure2(db, "", "", "", "", "travel_distance_ATM", "figATM_2");
+        loadFigure1(db, "", "", "", "", "travel_distance_Bank", "figBank");
+        loadFigure2(db, "", "", "", "", "travel_distance_Bank", "figBank_2");
+        loadFigure1(db, "", "", "", "", "travel_distance_BP", "figBP_PC");
+        loadFigure2(db, "", "", "", "", "travel_distance_BP", "figBP_PC_2");
     });
 
     // Info Control
@@ -210,7 +227,7 @@ document.addEventListener("DOMContentLoaded", async function () {
     legend.addTo(map);
 
 
-    function loadMapData(db, department, region, libdens, selectedEquipment) {
+    function loadMapData(db, country, department, region, libdens, selectedEquipment) {
         const start_1 = performance.now();
 
         // --- Filtros dinâmicos ---
@@ -218,6 +235,7 @@ document.addEventListener("DOMContentLoaded", async function () {
         if (department) filters.push(`c.DEP_NOM = '${department}'`);
         if (region) filters.push(`c.REG_NOM = '${region}'`);
         if (libdens) filters.push(`c.LIBDENS = '${libdens}'`);
+        if (country) filters.push(`c.COUNTRY = '${country}'`);
         let whereClause = filters.length > 0 ? `WHERE ${filters.join(" AND ")}` : "";
 
         // --- Query para MAPA (dados pré-calculados) ---
@@ -284,17 +302,17 @@ document.addEventListener("DOMContentLoaded", async function () {
     
     function updateStatistics(municipalityCount, totalPopulation, weightedDistanceSum, totalHouseholds5km) {
         document.getElementById("num-municipalities").innerHTML = `<span style="font-size: 30px;">${municipalityCount}</span>municipalities`;
-        document.getElementById("percentage-households").innerHTML = `<span style="font-size: 30px;">${(totalPopulationFrance > 0 ? ((totalPopulation / totalPopulationFrance) * 100).toFixed(1) : 0)}%</span>of France's population`;
+        document.getElementById("percentage-households").innerHTML = `<span style="font-size: 30px;">${(totalPopulationEurope > 0 ? ((totalPopulation / totalPopulationEurope) * 100).toFixed(1) : 0)}%</span>of total population`;
         document.getElementById("avg-distance").innerHTML = `<span style="font-size: 30px;">${(totalPopulation > 0 ? (weightedDistanceSum / totalPopulation).toFixed(0) : 0)}m</span>on average to nearest equipment`;
         document.getElementById("households-5km").innerHTML = `<span style="font-size: 30px;">${(totalPopulation > 0 ? ((totalHouseholds5km / totalPopulation) * 100).toFixed(0) : 0)}%</span>of population within 5 km of an equipment`;
     }
 
     function getColor(value) {
-        return value > 5000 ? "#eff3ff" :
-               value > 3000 ? "#bdd7e7" :
-               value > 2000 ? "#6baed6" :
-               value > 1000 ? "#3182bd" :
-               "#08519c";
+        return value > 5000 ? "#f7f7f7" :
+               value > 3000 ? "#cccccc" :
+               value > 2000 ? "#969696" :
+               value > 1000 ? "#636363" :
+               "#252525";
     }
 
     document.getElementById("map-btn").addEventListener("click", function() {
@@ -321,20 +339,20 @@ document.addEventListener("DOMContentLoaded", async function () {
 
 
     // Variáveis globais de cache
-    let franceDataCache = null;
-    let totalPopulationFranceCache = null;
+    let EuropeDataCache = null;
+    let totalPopulationEuropeCache = null;
 
-    function loadFigure1(db, department, region, libdens, selectedEquipment, containerId) {
+    function loadFigure1(db, country, department, region, libdens, selectedEquipment, containerId) {
         const startTime = performance.now();
 
         // ------------------------------------
-        // 1. Calcular franceData e totalPopulationFrance só uma vez
+        // 1. Calcular EuropeData e totalPopulationEurope só uma vez
         // ------------------------------------
-        if (!franceDataCache || !totalPopulationFranceCache) {
-            console.log("Calculando franceData (primeira vez)...");
+        if (!EuropeDataCache || !totalPopulationEuropeCache) {
+            console.log("Calculando EuropeData (primeira vez)...");
             
             // População total França (km²)
-            totalPopulationFranceCache = db.exec("SELECT SUM(total_population) FROM EUROPE_DISTANCE;")[0].values[0][0];
+            totalPopulationEuropeCache = db.exec("SELECT SUM(total_population) FROM EUROPE_DISTANCE;")[0].values[0][0];
 
             // Bins de 500 m
             const bins = [];
@@ -342,7 +360,7 @@ document.addEventListener("DOMContentLoaded", async function () {
                 bins.push(`${i}-${i + 500}`);
             }
 
-            const franceQuery = `
+            const EuropeQuery = `
                 SELECT 
                     SUM(d.total_population) AS population, 
                     CASE 
@@ -356,8 +374,8 @@ document.addEventListener("DOMContentLoaded", async function () {
                 ORDER BY distance_category;
             `;
             
-            franceDataCache = db.exec(franceQuery)[0].values.reduce((acc, row) => {
-                acc[row[1]] = (row[0] / totalPopulationFranceCache) * 100;
+            EuropeDataCache = db.exec(EuropeQuery)[0].values.reduce((acc, row) => {
+                acc[row[1]] = (row[0] / totalPopulationEuropeCache) * 100;
                 return acc;
             }, {});
         }
@@ -369,6 +387,7 @@ document.addEventListener("DOMContentLoaded", async function () {
         if (department) filters.push(`c.DEP_NOM = '${department}'`);
         if (region) filters.push(`c.REG_NOM = '${region}'`);
         if (libdens) filters.push(`c.LIBDENS = '${libdens}'`);
+        if (country) filters.push(`c.COUNTRY = '${country}'`);
         let whereClause = filters.length > 0 ? `WHERE ${filters.join(" AND ")}` : "";
 
         // ------------------------------------
@@ -439,15 +458,15 @@ document.addEventListener("DOMContentLoaded", async function () {
             "9500-10000": "9500-10000"
         };
 
-        const francePercentages = categories.map(cat => (franceDataCache[cat] || 0));
+        const EuropePercentages = categories.map(cat => (EuropeDataCache[cat] || 0));
         const selectionPercentages = categories.map(cat => (selectionData[cat] || 0));
 
-        const traceFrance = {
+        const traceEurope = {
             x: categories.map(cat => customXTicks[cat] ?? cat),
-            y: francePercentages,
-            name: "France",
+            y: EuropePercentages,
+            name: "Europe",
             type: "bar",
-            marker: { color: "#08519c" },
+            marker: { color: "#252525" },
             hovertemplate: "%{y:.1f}%"
         };
 
@@ -456,7 +475,7 @@ document.addEventListener("DOMContentLoaded", async function () {
             y: selectionPercentages,
             name: "Selection",
             type: "bar",
-            marker: { color: "#bdd7e7" },
+            marker: { color: "#cccccc" },
             hovertemplate: "%{y:.1f}%"
         };
 
@@ -472,236 +491,99 @@ document.addEventListener("DOMContentLoaded", async function () {
             legend: { x: 1, y: 1, xanchor: "right", yanchor: "top" }
         };
 
-        Plotly.newPlot(containerId, [traceFrance, traceSelection], layout, { displayModeBar: false });
+        Plotly.newPlot(containerId, [traceEurope, traceSelection], layout, { displayModeBar: false });
 
         const endTime = performance.now();
         console.log(`Figura 1 levou ${(endTime - startTime).toFixed(2)} ms`);
     }
 
-    
 
-    function loadFigure1(db, department, region, libdens, selectedEquipment, containerId) {
-        const start_2 = performance.now();
-        // População total da França (base km²)
-        // const totalPopulationFrance = db.exec("SELECT SUM(total_population) FROM EUROPE_DISTANCE;")[0].values[0][0];
+function loadFigure2(db, country, department, region, libdens, selectedEquipment, containerId) {
+    const startTime = performance.now();
 
-        // Montar filtros dinâmicos (nível municipal)
-        let filters = [];
-        if (department) filters.push(`c.DEP_NOM = '${department}'`);
-        if (region) filters.push(`c.REG_NOM = '${region}'`);
-        if (libdens) filters.push(`c.LIBDENS = '${libdens}'`);
-        let whereClause = filters.length > 0 ? `WHERE ${filters.join(" AND ")}` : "";
+    const order = [
+        "Cities",
+        "Towns and Suburbs",
+        "Rural Areas"
+    ];
+    const categories = ["0-1000m", "1000-2000m", "2000-3000m", "3000-5000m", "5000m+"];
+    const customColors = ["#252525", "#636363", "#969696", "#cccccc", "#f7f7f7"];
 
-        // População total da seleção
-        const totalSelectionQuery = `
-            SELECT SUM(d.total_population) 
-            FROM EUROPE_DISTANCE d
-            JOIN EUROPE_CITIES c ON d.INSEE_COM = c.INSEE_COM
-            ${whereClause}
-        `;
-        const totalPopulationSelection = db.exec(totalSelectionQuery)[0].values[0][0] || 1; // evita divisão por 0
+    // Montar cláusulas de filtro
+    let filters = [];
+    if (department) filters.push(`c.DEP_NOM = '${department}'`);
+    if (region) filters.push(`c.REG_NOM = '${region}'`);
+    if (libdens) filters.push(`c.LIBDENS = '${libdens}'`);
+    if (country) filters.push(`c.COUNTRY = '${country}'`);
+    let whereClause = filters.length > 0 ? `WHERE ${filters.join(" AND ")}` : "";
 
-        // Bins de 500 m
-        const bins = [];
-        for (let i = 0; i < 10000; i += 500) {
-            bins.push(`${i}-${i + 500}`);
-        }
+    // Query no nível km² para manter granularidade
+    const query = `
+        SELECT 
+            c.LIBDENS, 
+            SUM(CASE WHEN d.${selectedEquipment} <= 1000 THEN d.total_population ELSE 0 END) AS "0-1000m",
+            SUM(CASE WHEN d.${selectedEquipment} > 1000 AND d.${selectedEquipment} <= 2000 THEN d.total_population ELSE 0 END) AS "1000-2000m",
+            SUM(CASE WHEN d.${selectedEquipment} > 2000 AND d.${selectedEquipment} <= 3000 THEN d.total_population ELSE 0 END) AS "2000-3000m",
+            SUM(CASE WHEN d.${selectedEquipment} > 3000 AND d.${selectedEquipment} <= 5000 THEN d.total_population ELSE 0 END) AS "3000-5000m",
+            SUM(CASE WHEN d.${selectedEquipment} > 5000 THEN d.total_population ELSE 0 END) AS "5000m+",
+            SUM(d.total_population) AS total_population
+        FROM EUROPE_DISTANCE d
+        JOIN EUROPE_CITIES c ON d.INSEE_COM = c.INSEE_COM
+        ${whereClause}
+        GROUP BY c.LIBDENS
+    `;
 
-        const customXTicks = {
-            "1500-2000": "1500-2000",
-            "3500-4000": "3500-4000",
-            "5500-6000": "5500-6000",
-            "7500-8000": "7500-8000",
-            "9500-10000": "9500-10000"
-        };
+    const result = db.exec(query)[0]?.values || [];
 
-        // Dados França (nível km²)
-        const franceQuery = `
-            SELECT 
-                SUM(d.total_population) AS population, 
-                CASE 
-                    ${bins.map((range, i) => `WHEN d.${selectedEquipment} BETWEEN ${i * 500} AND ${(i + 1) * 500} THEN '${range}'`).join("\n")}
-                    ELSE '10000m+'
-                END AS distance_category
-            FROM EUROPE_DISTANCE d
-            GROUP BY distance_category
-            ORDER BY distance_category;
-        `;
-        const franceData = db.exec(franceQuery)[0].values.reduce((acc, row) => {
-            acc[row[1]] = (row[0] / totalPopulationFrance) * 100;
-            return acc;
-        }, {});
+    // Criar mapa para acesso rápido
+    const dataMap = new Map(result.map(row => [row[0], row]));
 
-        // Dados seleção (nível km²)
-        let selectionQuery = `
-            SELECT 
-                SUM(d.total_population) AS population, 
-                CASE 
-                    WHEN d.${selectedEquipment} BETWEEN 0 AND 500 THEN '0-500'
-                    WHEN d.${selectedEquipment} BETWEEN 500 AND 1000 THEN '500-1000'
-                    WHEN d.${selectedEquipment} BETWEEN 1000 AND 1500 THEN '1000-1500'
-                    WHEN d.${selectedEquipment} BETWEEN 1500 AND 2000 THEN '1500-2000'
-                    WHEN d.${selectedEquipment} BETWEEN 2000 AND 2500 THEN '2000-2500'
-                    WHEN d.${selectedEquipment} BETWEEN 2500 AND 3000 THEN '2500-3000'
-                    WHEN d.${selectedEquipment} BETWEEN 3000 AND 3500 THEN '3000-3500'
-                    WHEN d.${selectedEquipment} BETWEEN 3500 AND 4000 THEN '3500-4000'
-                    WHEN d.${selectedEquipment} BETWEEN 4000 AND 4500 THEN '4000-4500'
-                    WHEN d.${selectedEquipment} BETWEEN 4500 AND 5000 THEN '4500-5000'
-                    WHEN d.${selectedEquipment} BETWEEN 5000 AND 5500 THEN '5000-5500'
-                    WHEN d.${selectedEquipment} BETWEEN 5500 AND 6000 THEN '5500-6000'
-                    WHEN d.${selectedEquipment} BETWEEN 6000 AND 6500 THEN '6000-6500'
-                    WHEN d.${selectedEquipment} BETWEEN 6500 AND 7000 THEN '6500-7000'
-                    WHEN d.${selectedEquipment} BETWEEN 7000 AND 7500 THEN '7000-7500'
-                    WHEN d.${selectedEquipment} BETWEEN 7500 AND 8000 THEN '7500-8000'
-                    WHEN d.${selectedEquipment} BETWEEN 8000 AND 8500 THEN '8000-8500'
-                    WHEN d.${selectedEquipment} BETWEEN 8500 AND 9000 THEN '8500-9000'
-                    WHEN d.${selectedEquipment} BETWEEN 9000 AND 9500 THEN '9000-9500'
-                    WHEN d.${selectedEquipment} BETWEEN 9500 AND 10000 THEN '9500-10000'
-                    ELSE '10000m+'
-                END AS distance_category
-            FROM EUROPE_DISTANCE d
-            JOIN EUROPE_CITIES c ON d.INSEE_COM = c.INSEE_COM
-            ${whereClause}
-            GROUP BY distance_category
-            ORDER BY distance_category;
-        `;
-        const selectionData = db.exec(selectionQuery)[0].values.reduce((acc, row) => {
-            acc[row[1]] = (row[0] / totalPopulationSelection) * 100;
-            return acc;
-        }, {});
+    // Labels na ordem original, apenas se existirem no resultado
+    const labels = order.filter(label => dataMap.has(label));
 
-        // Montagem final para o gráfico
-        const categories = bins.concat(["10000m+"]);
-        const francePercentages = categories.map(cat => (franceData[cat] || 0));
-        const selectionPercentages = categories.map(cat => (selectionData[cat] || 0));
+    // Calcular percentuais para cada categoria
+    const values = categories.map((_, i) =>
+        labels.map(label => {
+            const row = dataMap.get(label);
+            return row ? (row[i + 1] / row[6]) * 100 : 0;
+        })
+    );
 
-        const traceFrance = {
-            x: categories.map(cat => customXTicks[cat] !== undefined ? customXTicks[cat] : cat),
-            y: francePercentages,
-            name: "France",
-            type: "bar",
-            marker: { color: "#08519c" },
-            hovertemplate: "%{y:.1f}%"
-        };
+    // Criar traces para o gráfico
+    const traces = categories.map((category, i) => ({
+        x: values[i],
+        y: labels,
+        name: category,
+        type: "bar",
+        orientation: "h",
+        marker: { color: customColors[i] },
+        width: 0.5
+    }));
 
-        const traceSelection = {
-            x: categories.map(cat => customXTicks[cat] !== undefined ? customXTicks[cat] : cat),
-            y: selectionPercentages,
-            name: "Selection",
-            type: "bar",
-            marker: { color: "#bdd7e7" },
-            hovertemplate: "%{y:.1f}%"
-        };
-
-        const layout = {
-            margin: { l: 40, r: 20, t: 20, b: 40 },
-            xaxis: { title: "Travel Distance (m)", tickvals: Object.values(customXTicks), ticktext: Object.values(customXTicks) },
-            yaxis: { title: "Share of population", dtick: 10 },
-            barmode: "group",
-            width: 600,
-            height: 400,
-            hovermode: "x unified",
-            showlegend: true,
-            legend: { x: 1, y: 1, xanchor: "right", yanchor: "top" }
-        };
-
-        Plotly.newPlot(containerId, [traceFrance, traceSelection], layout, { displayModeBar: false });
-
-        const end_2 = performance.now();
-        console.log(`Mapa levou ${(end_2 - start_2).toFixed(2)} ms`);
-    }
-
-    
-
-
-    function loadFigure2(db, department, region, libdens, selectedEquipment, containerId) {
-        const start_3 = performance.now();
-        // const totalPopulationFrance = db.exec("SELECT SUM(total_population) FROM EUROPE_DISTANCE;")[0].values[0][0];
-
-        const order = [
-            "Cities",
-            "Dense towns",
-            "Semi-dense towns",
-            "Suburban areas",
-            "Villages",
-            "Dispersed rural areas",
-            "Mostly unhabitated areas"
-        ];
-
-        // Montar filtros dinâmicos (nível municipal)
-        let filters = [];
-        if (department) filters.push(`c.DEP_NOM = '${department}'`);
-        if (region) filters.push(`c.REG_NOM = '${region}'`);
-        if (libdens) filters.push(`c.LIBDENS = '${libdens}'`);
-        let whereClause = filters.length > 0 ? `WHERE ${filters.join(" AND ")}` : "";
-
-        // Query usando dados de km² e agrupando por libdens
-        let query = `
-            SELECT 
-                c.LIBDENS, 
-                SUM(CASE WHEN d.${selectedEquipment} <= 1000 THEN d.total_population ELSE 0 END) AS "0-1000m",
-                SUM(CASE WHEN d.${selectedEquipment} > 1000 AND d.${selectedEquipment} <= 2000 THEN d.total_population ELSE 0 END) AS "1000-2000m",
-                SUM(CASE WHEN d.${selectedEquipment} > 2000 AND d.${selectedEquipment} <= 3000 THEN d.total_population ELSE 0 END) AS "2000-3000m",
-                SUM(CASE WHEN d.${selectedEquipment} > 3000 AND d.${selectedEquipment} <= 5000 THEN d.total_population ELSE 0 END) AS "3000-5000m",
-                SUM(CASE WHEN d.${selectedEquipment} > 5000 THEN d.total_population ELSE 0 END) AS "5000m+",
-                SUM(d.total_population) AS total_population
-            FROM EUROPE_DISTANCE d
-            JOIN EUROPE_CITIES c ON d.INSEE_COM = c.INSEE_COM
-            ${whereClause}
-            GROUP BY c.LIBDENS
-        `;
-
-        const result = db.exec(query)[0]?.values || [];
-
-        // Filtrar labels que existem no resultado e manter a ordem correta
-        const labels = order.filter(label => result.some(row => row[0] === label));
-
-        const categories = ["0-1000m", "1000-2000m", "2000-3000m", "3000-5000m", "5000m+"];
-
-        // Calcular valores em percentual por categoria
-        const values = categories.map((_, i) =>
-            labels.map(label => {
-                const row = result.find(r => r[0] === label);
-                return row ? (row[i + 1] / row[6]) * 100 : 0;
-            })
-        );
-
-        const customColors = ["#08519c", "#3182bd", "#6baed6", "#bdd7e7", "#eff3ff"];
-
-        const traces = categories.map((category, i) => ({
-            x: values[i],
-            y: labels,
-            name: category,
-            type: "bar",
+    const layout = {
+        xaxis: { title: "Share of population", range: [0, 100], tickformat: ".1f%" },
+        yaxis: { 
+            categoryorder: "array", 
+            categoryarray: order,
+            automargin: true
+        },
+        legend: {
+            x: -0.1, y: -0.2,
+            xanchor: "left", yanchor: "top",
             orientation: "h",
-            marker: { color: customColors[i] },
-            width: 0.5
-        }));
+            font: { size: 10 }
+        },
+        barmode: "stack",
+        width: 600,
+        height: 400,
+        margin: { l: 40, r: 20, t: 20, b: 40 }
+    };
 
-        const layout = {
-            xaxis: { title: "Share of population", range: [0, 100], tickformat: ".1f%" },
-            yaxis: { 
-                categoryorder: "array", 
-                categoryarray: order,
-                automargin: true
-            },
-            legend: {
-                x: -0.1, y: -0.2,
-                xanchor: "left", yanchor: "top",
-                orientation: "h",
-                font: { size: 10 }
-            },
-            barmode: "stack",
-            width: 600,
-            height: 400,
-            margin: { l: 40, r: 20, t: 20, b: 40 }
-        };
+    Plotly.newPlot(containerId, traces, layout, { displayModeBar: false });
 
-        Plotly.newPlot(containerId, traces, layout, { displayModeBar: false });
-
-        const end_3 = performance.now();
-        console.log(`Mapa levou ${(end_3 - start_3).toFixed(2)} ms`);
-    }
+    const endTime = performance.now();
+    console.log(`Figura 2 levou ${(endTime - startTime).toFixed(2)} ms`);
+}
 
 });
 
