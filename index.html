@@ -152,29 +152,14 @@
 
                     <section class="description">
                         <h3>Project Overview</h3>
-                        <p>
-                            The Europe Money Map provides a spatial analysis of cash access points in Europe. It aims to analyze the accessibility of ATMs across Europe, ensuring equitable access as digital payments become more prevalent. By mapping and evaluating the spatial distribution of cash access points, we provide a valuable tool for understanding the efficiency of cash circulation.
-                        </p>
-                        <p>
-                            A key focus of this project is measuring the actual travel distance to the nearest ATM. This assessment helps identify disparities in cash access across different regions and offers insights into potential improvements in financial infrastructure.
-                        </p>
+
 
                         <p>
-                            This project is part of the <a href="https://digital-finances.com/" target="_blank" rel="noopener noreferrer">Digital Finance Chair</a>, which aims to conduct research on all innovations, services, products, or organizational changes related to digital technology that could potentially transform the role of financial intermediaries. The partners of the Digital Finance research chair include Télécom Paris, Université Paris-Panthéon-Assas, Institut Louis Bachelier, Groupement des Cartes Bancaires (CB), Caisse des Dépôts, and INSEE.
-                        </p>
-
-                        
-                    
-                    </section>
-                
-                    <section class="methodology">
-                        <h3>Data Source</h3>
-                        <p>
-                            To conduct this analysis, we use demographic data from <a href="https://www.insee.fr/fr/accueil" target="_blank" rel="noopener noreferrer">INSEE</a>, which provides detailed population statistics, including density at a granular level. INSEE's dataset covers over 65 million residents and includes data at multiple geographical scales, with the most precise being a 1 km² grid. This high-resolution data helps us better understand local demographic patterns and identify areas with limited access to financial services.
+                            This project is a joint work between France and Switzerland that studies how people access financial services in both countries. We focus on three main infrastructures: ATMs, bank branches, and post offices. The goal is to measure how far people need to travel and how much time it takes to reach the closest service, and how this varies depending on where they live. 
                         </p>
                         <p>
-                            Information on ATM locations is sourced from <a href="https://www.cartes-bancaires.com/" target="_blank" rel="noopener noreferrer">Groupement des Cartes Bancaires (CB)</a>, enabling precise geolocation of cash withdrawal points across the country.
-                        </p>
+                            By looking at both countries together, we can see similarities, differences, and the role of geography and population distribution in shaping financial accessibility.
+                        </p>                    
                     </section>
 
                     <section class="data">
@@ -185,20 +170,13 @@
                             The travel distance calculations are based on a 1000x1000 meter geographical grid across Europe. Each distance is measured from the nearest official address to the center of every populated hectare, ensuring a realistic assessment of accessibility.
                         </p>
                         <p>
-                            Distances are computed using INSEE's <a href="http://www.progedo-adisp.fr/apf_metric.php" target="_blank" rel="noopener noreferrer">Distancier METRIC</a> tool, which estimates travel distances along the road network using OpenStreetMap data. For each 1 km² grid cell, the road distance to the nearest cash access point is calculated.
+                            Distances and travel times are calculated with the OpenStreetMap API, from the center of each hectare to the closest service. These results are then weighted by population and aggregated at the municipality level.
                         </p>
                         <p>
-                            These distances are then aggregated at the commune level using a population-weighted average. This ensures that more densely populated areas have a proportionally greater influence on the calculation.
+                            Finally, we use maps to show the spatial distribution of results and to compare municipalities that have or do not have a service. This method makes it possible to highlight regional inequalities and the complementary role of banks, ATMs, and post offices in financial inclusion.
                         </p>
 
                     </section>
-                    <br></br>
-                        <p>
-                             This methodology is inspired by the <a href="https://dashboard.moneymap.ch" target="_blank" rel="noopener noreferrer">Swiss Money Map</a> on financial service accessibility.
-                        </p>
-
-
-
 
                 </div>
             </div>
